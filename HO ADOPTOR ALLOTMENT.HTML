@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>bihar gramin bank-HO Adoptor Branch Allotment</title>
+  <style>
+    :root{
+      --bg:#0b5ed7;          /* page blue */
+      --panel:#0a2a66;       /* deep blue card */
+      --muted:#cfe3ff;       /* soft blue text */
+      --text:#ffffff;        /* white */
+      --brand:#22c55e;       /* green */
+      --accent:#7dd3fc;      /* sky */
+      --danger:#ef4444;      /* red */
+      --tile:#1343a1;        /* mid blue */
+      --tileSel:#38bdf8;     /* selection */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:1100px;margin:28px auto;padding:0 16px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{height:60px;width:auto;object-fit:contain;border-radius:8px;background:#fff;padding:6px}
+    .title{display:flex;flex-direction:column}
+    .title .main{font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:.4px}
+    .title .sub{font-size:14px;opacity:.9}
+    .pill{background:rgba(255,255,255,.15);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#f0f8ff}
+
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.20); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .grid{display:grid;gap:16px}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width:880px){.two{grid-template-columns:1fr}}
+
+    textarea{width:100%;min-height:120px;resize:vertical;background:#072a6b;color:var(--text);border:1px solid #2454a8;border-radius:12px;padding:10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    button{appearance:none;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;transition:.15s transform ease,.2s filter ease}
+    button:active{transform:translateY(1px)}
+    .b-primary{background:var(--accent);color:#05253a}
+    .b-green{background:var(--brand);color:#03140b}
+    .b-ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--text)}
+    .b-danger{background:var(--danger);color:#190304}
+    .b-lock{background:#ffdd57;color:#2b2100}
+    .admin-locked .admin-only{filter:grayscale(1);opacity:.5;pointer-events:none}
+
+    .operator{padding:16px}
+    .operator h2,.draw h2{margin:0 0 6px;font-size:18px}
+    .operator small{color:var(--muted)}
+
+    .draw{padding:16px}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;color:#e6f0ff;font-size:14px}
+
+    .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin-top:12px}
+    .tile{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.35);aspect-ratio:1/1;border-radius:16px;display:grid;place-items:center;cursor:pointer;position:relative;user-select:none;font-weight:800;font-size:22px;color:#e2e8f0;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 16px rgba(0,0,0,.35);transition:.18s ease transform,.18s ease box-shadow,.18s ease border-color,.18s ease background}
+    .tile:hover{transform:translateY(-1px)}
+    .tile.selected{outline:3px solid var(--tileSel)}
+    .tile .badge{position:absolute;top:8px;right:8px;font-size:11px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);padding:2px 6px;border-radius:999px;color:#e6f0ff}
+
+    .form{display:grid;gap:10px;margin-top:14px}
+    label{font-size:13px;color:#e6f0ff}
+    input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2454a8;background:#072a6b;color:var(--text)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+
+    .reveal{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.55);display:none}
+    .reveal.show{display:block}
+    .reveal strong{font-size:18px}
+
+    .results{margin-top:18px;padding:16px}
+    table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px}
+    th,td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.28);text-align:left}
+    th{font-size:12px;color:#d8e7ff;text-transform:uppercase;letter-spacing:.08em}
+    tbody tr:hover{background:rgba(255,255,255,.08)}
+    .empty{color:#e6f0ff;text-align:center;padding:22px}
+
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0a2a66;color:#e5e7eb;border:1px solid rgba(255,255,255,.32);padding:10px 14px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s}
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+  <div class="container admin-locked" id="appRoot">
+    <header>
+      <div class="brand">
+        <!-- This uses your attached logo file. Place "approved logo.png" next to the HTML file. -->
+        <img id="logoImg" alt="BGB Logo" src="approved logo.png" onerror="this.onerror=null; this.src=''; const t=document.getElementById('toast'); if(t){ t.textContent='Logo not found. Use Upload Logo (Admin) to set it.'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000);} " />
+        <div class="title">
+          <div class="main">🎟️ bihar gramin bank-HO Adoptor Branch Allotment</div>
+          <div class="sub">Subject: <strong>Bihar Gramin Bank-HO Adoptor</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="pill" id="status-pill">Locked</div>
+        <button class="b-lock" id="unlockBtn" title="Enter PIN to unlock admin tools">🔒 Unlock Admin</button>
+      </div>
+    </header>
+
+    <div class="grid two">
+      <section class="panel operator" aria-label="Operator tools">
+        <h2>🛠️ Setup (Organizer)</h2>
+        <small>Admin PIN required to manage codes, logo, and exports. Default PIN is <b>1111</b> (change it after unlocking).</small>
+
+        <div class="row admin-only">
+          <button class="b-ghost" id="setPinBtn" title="Change Admin PIN">Set Admin PIN</button>
+          <button class="b-ghost" id="resetPinBtn" title="Reset Admin PIN to default">Reset PIN</button>
+          <input type="file" id="logoUpload" accept="image/*" style="display:none" />
+          <button class="b-ghost" id="uploadLogoBtn" title="Upload Approved Logo">Upload Logo</button>
+        </div>
+
+        <textarea id="codesInput" class="admin-only" placeholder="Paste one code per line or click 'Generate 170 Random'\nExample:\nWIN-7FA3\nGIFT-992A\nBONUS-5K21\n..."></textarea>
+        <div class="row">
+          <button class="b-primary admin-only" id="loadBtn">Load Codes</button>
+          <button class="b-green admin-only" id="genBtn" title="Generate 170 random codes">Generate 170 Random</button>
+          <button class="b-ghost admin-only" id="exportBtn">Export Results (CSV)</button>
+          <button class="b-danger admin-only" id="resetBtn" title="Clear everything">Reset All</button>
+        </div>
+      </section>
+
+      <section class="panel draw" aria-label="Employee draw">
+        <h2>🧩 Pick Your Tile</h2>
+        <div class="legend">
+          <span>Tiles available: <strong id="tilesCount">0</strong></span>
+          <span>Claimed: <strong id="claimedCount">0</strong></span>
+          <span class="pill" title="Rule: exactly one draw per employee ID">Rule: 1 draw / Employee ID</span>
+        </div>
+        <div id="tiles" class="tiles" role="list" aria-live="polite"></div>
+
+        <form class="form" id="claimForm" autocomplete="off">
+          <div>
+            <label for="empName">Employee Name</label>
+            <input id="empName" name="empName" type="text" placeholder="e.g., Anjali Kumar" required />
+          </div>
+          <div>
+            <label for="empId">Employee ID (unique)</label>
+            <input id="empId" name="empId" type="text" placeholder="e.g., BGB12345" required />
+          </div>
+          <div class="actions">
+            <button type="submit" class="b-primary" id="revealBtn">Reveal My Code</button>
+            <button type="button" class="b-ghost" id="showMineBtn" title="If you already drew, view your code">Show My Previous Code</button>
+          </div>
+        </form>
+
+        <div id="revealBox" class="reveal" role="status" aria-live="polite">
+          <div>Congratulations! Your code is:</div>
+          <strong id="revealedCode">—</strong>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel results" aria-label="Results">
+      <h2>📜 Claimed Codes</h2>
+      <div class="legend" style="margin-bottom:8px"><small>Tip: Use Export to download a CSV for records.</small></div>
+      <div class="tableWrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Employee</th>
+              <th>Employee ID</th>
+              <th>Code</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr class="empty"><td colspan="5" class="empty">No claims yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Keys
+    const LS_CODES = 'lottery_codes_final';
+    const LS_CLAIMS = 'lottery_claims_final';
+    const LS_LOGO = 'lottery_logo_dataurl_final';
+    const LS_PIN = 'lottery_admin_pin_final';
+
+    const $ = (q) => document.querySelector(q);
+    const $$ = (q) => Array.from(document.querySelectorAll(q));
+
+    const state = {
+      selectedIndex: null,
+      codes: [],
+      claims: [],
+      adminUnlocked: false,
+      adminPin: '1111',
+    };
+
+    const toast = (msg, ms=1800) => { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); setTimeout(()=> el.classList.remove('show'), ms); };
+
+    // Ensure a default PIN exists in storage
+    try{
+      const existing = localStorage.getItem(LS_PIN);
+      if (!existing || existing==='null' || existing==='undefined' || String(existing).trim()==='') {
+        localStorage.setItem(LS_PIN,'1111');
+      }
+    }catch(e){}
+
+    function setAdminUI(){
+      const root = $('#appRoot');
+      if (state.adminUnlocked){ root.classList.remove('admin-locked'); $('#status-pill').textContent = 'Admin: Unlocked'; $('#unlockBtn').textContent='🔓 Lock Admin'; }
+      else { root.classList.add('admin-locked'); $('#status-pill').textContent = 'Admin: Locked'; $('#unlockBtn').textContent='🔒 Unlock Admin'; }
+    }
+
+    $('#unlockBtn').addEventListener('click', ()=>{
+      if (state.adminUnlocked){ state.adminUnlocked=false; setAdminUI(); return; }
+      const pin = prompt('Enter Admin PIN');
+      if (!pin) return;
+      const stored = (localStorage.getItem(LS_PIN) || state.adminPin || '1111').trim();
+      if (pin === stored || pin === state.adminPin || (!state.adminPin && pin==='1111')){
+        state.adminPin = stored; // sync state
+        state.adminUnlocked = true; setAdminUI(); toast('Admin unlocked');
+      } else { toast('Incorrect PIN'); }
+    });
+
+    $('#setPinBtn').addEventListener('click', ()=>{
+      if (!state.adminUnlocked) return;
+      const newPin = prompt('Set new Admin PIN (4-12 digits). Digits only.', state.adminPin);
+      if (!newPin) return;
+      const cleaned = String(newPin).replace(/\D+/g,'');
+      if (cleaned.length < 4 || cleaned.length > 12){ toast('PIN must be 4-12 digits'); return; }
+      state.adminPin = cleaned; localStorage.setItem(LS_PIN, state.adminPin); toast('Admin PIN updated');
+    });
+
+    $('#resetPinBtn').addEventListener('click', ()=>{
+      if (!state.adminUnlocked) return;
+      if (!confirm('Reset Admin PIN to default 1111?')) return;
+      state.adminPin='1111'; localStorage.setItem(LS_PIN,'1111'); toast('PIN reset to 1111');
+    });
+
+    // Logo upload / persistence
+    $('#uploadLogoBtn').addEventListener('click', ()=>{ if (!state.adminUnlocked){ toast('Unlock admin first'); return; } $('#logoUpload').click(); });
+    $('#logoUpload').addEventListener('change', (e)=>{
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const reader = new FileReader(); reader.onload = ()=>{ const dataURL = reader.result; $('#logoImg').src = dataURL; localStorage.setItem(LS_LOGO, dataURL); toast('Logo set'); }; reader.readAsDataURL(file);
+    });
+
+    function saveAll(){ localStorage.setItem(LS_CODES, JSON.stringify(state.codes)); localStorage.setItem(LS_CLAIMS, JSON.stringify(state.claims)); localStorage.setItem(LS_PIN, state.adminPin); refreshCounts(); }
+
+    function loadAll(){
+      try{ state.codes = JSON.parse(localStorage.getItem(LS_CODES)) || []; }catch{ state.codes = []; }
+      try{ state.claims = JSON.parse(localStorage.getItem(LS_CLAIMS)) || []; }catch{ state.claims = []; }
+      const savedPin = localStorage.getItem(LS_PIN);
+      if (savedPin && savedPin !== 'null' && savedPin !== 'undefined' && savedPin.trim() !== '') state.adminPin = savedPin; else { state.adminPin='1111'; localStorage.setItem(LS_PIN,'1111'); }
+      const logo = localStorage.getItem(LS_LOGO); if (logo) $('#logoImg').src = logo;
+      renderTiles(); renderResults(); refreshCounts(); updateStatus(); setAdminUI();
+    }
+
+    function updateStatus(){ const available = state.codes.filter(c=>!c.claimed).length; $('#status-pill').title = state.codes.length ? `${available} available / ${state.codes.length} total` : 'No codes loaded'; }
+    function refreshCounts(){ const available = state.codes.filter(c=>!c.claimed).length; $('#tilesCount').textContent = available; $('#claimedCount').textContent = state.claims.length; }
+
+    function renderTiles(){
+      const wrap = $('#tiles'); wrap.innerHTML = ''; state.selectedIndex = null;
+      const available = state.codes.map((c,i)=>({i, code:c.code, claimed:c.claimed})).filter(c=>!c.claimed);
+      if (!available.length){ wrap.innerHTML = `<div class="empty" style="grid-column:1/-1">No tiles to pick. Admin must load or generate codes.</div>`; return; }
+      available.forEach(({i})=>{ const tile = document.createElement('button'); tile.type='button'; tile.className='tile'; tile.setAttribute('role','listitem'); tile.dataset.index=i; tile.innerHTML='<span>?</span><span class="badge">Hidden</span>'; tile.addEventListener('click', ()=> selectTile(i, tile)); wrap.appendChild(tile); });
+    }
+    function selectTile(index, el){ $$('.tile').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); state.selectedIndex = index; }
+
+    function renderResults(){ const body = $('#resultsBody'); body.innerHTML=''; if (!state.claims.length){ body.innerHTML = `<tr class="empty"><td colspan="5" class="empty">No claims yet.</td></tr>`; return; } state.claims.forEach((r,idx)=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${idx+1}</td><td>${escapeHtml(r.empName)}</td><td>${escapeHtml(r.empId)}</td><td><strong>${escapeHtml(r.code)}</strong></td><td>${new Date(r.timeISO).toLocaleString()}</td>`; body.appendChild(tr); }); }
+
+    function escapeHtml(s=''){return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
+    function randCode(){ const alph='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++){ s+=alph[Math.floor(Math.random()*alph.length)]; } return s.slice(0,3)+'-'+s.slice(3); }
+
+    // Admin actions
+    $('#genBtn').addEventListener('click', ()=>{ if (!state.adminUnlocked){ toast('Unlock admin first'); return; } const n=170; const set=new Set(); while(set.size<n){ set.add(randCode()); } $('#codesInput').value = Array.from(set).join('\n'); toast('Generated 170 random codes'); });
+    $('#loadBtn').addEventListener('click', ()=>{ if (!state.adminUnlocked){ toast('Unlock admin first'); return; } const raw=$('#codesInput').value.split(/\n+/).map(s=>s.trim()).filter(Boolean); if(!raw.length){ toast('Paste or generate some codes first'); return; } const unique=Array.from(new Set(raw)); state.codes = unique.map(code=>({code, claimed:false})); state.claims=[]; saveAll(); renderTiles(); renderResults(); toast(`Loaded ${unique.length} code${unique.length>1?'s':''}`); });
+    $('#resetBtn').addEventListener('click', ()=>{ if (!state.adminUnlocked){ toast('Unlock admin first'); return; } if(!confirm('This will clear all codes and claims on this device. Continue?')) return; state.codes=[]; state.claims=[]; saveAll(); renderTiles(); renderResults(); updateStatus(); toast('All data cleared'); });
+    $('#exportBtn').addEventListener('click', ()=>{ if (!state.adminUnlocked){ toast('Unlock admin first'); return; } if(!state.claims.length){ toast('Nothing to export'); return; } const rows = [['#','Employee','Employee ID','Code','Time']].concat(state.claims.map((r,i)=>[i+1,r.empName,r.empId,r.code,new Date(r.timeISO).toISOString()])); const csv = rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='lottery_results.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+
+    // Draw submit (one draw per employee ID)
+    $('#claimForm').addEventListener('submit', (e)=>{
+      e.preventDefault(); const empName=$('#empName').value.trim(); const empId=$('#empId').value.trim(); if(!empName||!empId){ toast('Please enter Employee Name and ID'); return; }
+      const prior = state.claims.find(c=>c.empId.toLowerCase()===empId.toLowerCase()); if (prior){ $('#revealBox').classList.add('show'); $('#revealedCode').textContent = prior.code; toast('This Employee ID has already participated.'); return; }
+      if (state.selectedIndex===null){ toast('Select a tile first'); return; }
+      const slot = state.codes[state.selectedIndex]; if (!slot || slot.claimed){ toast('Tile unavailable, pick another'); renderTiles(); return; }
+      slot.claimed=true; const claim={empName, empId, code: slot.code, timeISO: new Date().toISOString()}; state.claims.push(claim); saveAll(); renderTiles(); renderResults(); updateStatus(); $('#revealBox').classList.add('show'); $('#revealedCode').textContent = slot.code; toast('Code revealed!'); celebrate();
+    });
+
+    $('#showMineBtn').addEventListener('click', ()=>{ const empId=$('#empId').value.trim(); if(!empId){ toast('Enter Employee ID'); return; } const prior=state.claims.find(c=>c.empId.toLowerCase()===empId.toLowerCase()); if(prior){ $('#revealBox').classList.add('show'); $('#revealedCode').textContent = prior.code; toast('Found your previous code'); } else { toast('No previous draw found for this ID'); } });
+
+    function celebrate(){ const count=80; for(let i=0;i<count;i++){ const p=document.createElement('div'); p.style.position='fixed'; p.style.width=p.style.height=Math.random()*6+4+'px'; p.style.left=Math.random()*100+'vw'; p.style.top='-10px'; p.style.background=`hsl(${Math.random()*360},90%,60%)`; p.style.opacity='.9'; p.style.borderRadius='2px'; p.style.transform=`rotate(${Math.random()*360}deg)`; p.style.pointerEvents='none'; p.style.zIndex=9999; document.body.appendChild(p); const dx=(Math.random()-.5)*2; const dur=1200+Math.random()*1200; p.animate([{ transform:p.style.transform, top:'-10px', left:p.style.left },{ transform:`rotate(${Math.random()*360}deg)`, top:'110vh', left:`calc(${p.style.left} + ${dx}vw)` }],{ duration: dur, easing:'cubic-bezier(.2,.7,.2,1)' }).onfinish=()=>p.remove(); } }
+
+    function bootstrapDefaults(){ if(!state.codes.length){ const n=170; const set=new Set(); while(set.size<n){ set.add(randCode()); } $('#codesInput').value = Array.from(set).join('\n'); } }
+
+    loadAll(); bootstrapDefaults();
+  </script>
+</body>
+</html>
